@@ -4,28 +4,26 @@ on:
   push:
     branches: [shubham-dev]
   pull_request:
-    branches: [shubham-dev]
+    branches: [shubham-dev, main]
+  workflow_call:
 
 jobs:
-  lint-and-check:
+  test:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '18'
-          cache: 'npm'
-          cache-dependency-path: server/package-lock.json
+          node-version: '20'
 
-      - name: Install dependencies
-        run: cd server && npm ci
+      - name: Server - install and syntax-check every file
+        run: |
+          cd server && npm ci
+          for f in server.js $(git ls-files 'src/*.js'); do node --check "$f"; done
+          test -f .env.example
 
-      - name: Check for syntax errors
-        run: cd server && node --check src/app.js
-
-      - name: Verify env example file exists
-        run: test -f server/.env.example
+      - name: Client - install, test, build
+        run: |
+          cd client/hireai_frontend && npm ci
+          npx vitest run
+          npm run build

@@ -417,16 +417,26 @@ const hasCandidateAppliedForJob = async (jobId, candidateId) => {
     return rows.length > 0;
 };
 
+// ─── getCandidateApplicationStatus ───────────────────────────────────────────
+const getCandidateApplicationStatus = async (jobId, candidateId) => {
+    if (!jobId || !candidateId) return null;
+    const [rows] = await pool.query(
+        'SELECT status FROM applications WHERE job_id = ? AND candidate_id = ? LIMIT 1',
+        [jobId, candidateId]
+    );
+    return rows[0]?.status || null;
+};
+
 // ─── ensureCandidateApplication ───────────────────────────────────────────────
 const ensureCandidateApplication = async (jobId, candidateId) => {
     if (!jobId || !candidateId) return;
-    const [rows] = await pool.query(
-        'SELECT id FROM applications WHERE job_id = ? AND candidate_id = ? LIMIT 1',
-        [jobId, candidateId]
-    );
-    if (rows.length === 0) {
-        const ApiError = require('../utils/ApiError');
+    const ApiError = require('../utils/ApiError');
+    const status = await getCandidateApplicationStatus(jobId, candidateId);
+    if (!status) {
         throw new ApiError(403, 'You must apply to this job before taking its assessment');
+    }
+    if (!['shortlisted', 'hired'].includes(status)) {
+        throw new ApiError(403, 'Only shortlisted candidates can access this assessment');
     }
 };
 
@@ -437,6 +447,7 @@ module.exports = {
     updateAssessment,
     updateAssessmentWithQuestions,
     hasCandidateAppliedForJob,
+    getCandidateApplicationStatus,
     ensureCandidateApplication,
     deleteQuestionsByAssessmentId,
     findAssessmentById,

@@ -5,6 +5,23 @@ const ApiResponse = require('../utils/ApiResponse');
 const ApiError    = require('../utils/ApiError');
 const config      = require('../config/env.config');
 
+// Only mark cookies `Secure` when the request actually arrived over HTTPS
+// (or when explicitly forced via COOKIE_SECURE=true). Setting `secure: true`
+// unconditionally in NODE_ENV=production breaks logins on plain HTTP EC2 IPs
+// because browsers refuse to store Secure cookies over http://.
+const isSecureRequest = (req) => {
+   if (process.env.COOKIE_SECURE === 'true') return true;
+   if (process.env.COOKIE_SECURE === 'false') return false;
+   return Boolean(req.secure || req.headers['x-forwarded-proto'] === 'https');
+};
+
+const getCookieOptions = (req, maxAge) => ({
+   httpOnly: true,
+   secure: isSecureRequest(req),
+   sameSite: "strict",
+   ...(maxAge !== undefined ? { maxAge } : {})
+});
+
 const register = async (req,res,next)=>{
 try{
     const {name, email, password, role} = req.body;
@@ -33,23 +50,13 @@ const login = async (req,res,next)=>{
    res.cookie(
       "accessToken",
       result.accessToken,
-      {
-        httpOnly: true,
-        secure: config.isProd,
-        sameSite: "strict",
-        maxAge: config.jwt.accessMaxAgeMs
-      }
+      getCookieOptions(req, config.jwt.accessMaxAgeMs)
     );
 
     res.cookie(
       "refreshToken",
       result.refreshToken,
-      {
-        httpOnly: true,
-        secure: config.isProd,
-        sameSite: "strict",
-        maxAge: config.jwt.refreshMaxAgeMs
-      }
+      getCookieOptions(req, config.jwt.refreshMaxAgeMs)
     );
 
 
@@ -85,24 +92,14 @@ const refreshToken = async (req,res,next)=>{
       res.cookie(
          "accessToken",
          result.accessToken,
-         {
-            httpOnly: true,
-            secure: config.isProd,
-            sameSite: "strict",
-            maxAge: config.jwt.accessMaxAgeMs
-         }
+         getCookieOptions(req, config.jwt.accessMaxAgeMs)
       );
 
       if (result.refreshToken) {
          res.cookie(
             "refreshToken",
             result.refreshToken,
-            {
-               httpOnly: true,
-               secure: config.isProd,
-               sameSite: "strict",
-               maxAge: config.jwt.refreshMaxAgeMs
-            }
+            getCookieOptions(req, config.jwt.refreshMaxAgeMs)
          );
       }
 
@@ -137,11 +134,13 @@ const logout = async (req,res,next)=>{
       }
 
       res.clearCookie(
-         "accessToken"
+         "accessToken",
+         getCookieOptions(req)
       );
 
       res.clearCookie(
-         "refreshToken"
+         "refreshToken",
+         getCookieOptions(req)
       );
 
       return res.status(200).json(
@@ -155,11 +154,13 @@ const logout = async (req,res,next)=>{
    }catch(err){
 
       res.clearCookie(
-         "accessToken"
+         "accessToken",
+         getCookieOptions(req)
       );
 
       res.clearCookie(
-         "refreshToken"
+         "refreshToken",
+         getCookieOptions(req)
       );
 
       next(err);

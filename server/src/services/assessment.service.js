@@ -383,9 +383,13 @@ const getAssessmentByJobId = async (jobId, userId = null, userRole = null) => {
     let candidateStatus = 'not_started';
     let remainingSeconds = null;
     let candidateScore = null;
+    let applicationStatus = null;
+    let isEligible = true;
 
     if (userId && userRole === 'candidate') {
+        applicationStatus = await assessmentModel.getCandidateApplicationStatus(jobId, userId);
         const attempt = await assessmentModel.findAttemptByCandidate(assessment.id, userId);
+        isEligible = ['shortlisted', 'hired'].includes(applicationStatus) || Boolean(attempt);
         if (attempt) {
             if (attempt.submitted_at) {
                 candidateStatus = 'completed';
@@ -416,6 +420,8 @@ const getAssessmentByJobId = async (jobId, userId = null, userRole = null) => {
         candidate_status: candidateStatus,
         remaining_seconds: remainingSeconds,
         candidate_score: candidateScore,
+        application_status: applicationStatus,
+        is_eligible: isEligible,
     };
 };
 

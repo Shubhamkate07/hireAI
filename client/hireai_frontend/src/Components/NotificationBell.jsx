@@ -45,7 +45,7 @@ import './NotificationBell.css';
 // ─── SSE endpoint ─────────────────────────────────────────────────────────────
 // In development: http://localhost:5000/api/sse/connect
 // In production: /api/sse/connect (same origin, Nginx proxies it)
-const SSE_URL = `${import.meta.env.VITE_API_URL.replace('/api', '')}/api/sse/connect`;
+const SSE_URL = `${(import.meta.env.VITE_API_URL || '/api').replace('/api', '')}/api/sse/connect`;
 
 const NotificationBell = () => {
     // ── Local state ───────────────────────────────────────────────────────────

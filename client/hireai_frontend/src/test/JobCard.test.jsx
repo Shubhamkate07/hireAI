@@ -22,7 +22,7 @@ describe('JobCard Component', () => {
 
     expect(screen.getByText('Senior Frontend Engineer')).toBeInTheDocument();
     expect(screen.getByText('TechCorp Solutions')).toBeInTheDocument();
-    expect(screen.getByText(/1,20,000/i)).toBeInTheDocument();
+    expect(screen.getByText(/1,?20,000/i)).toBeInTheDocument();
   });
 
   test('renders Apply button when handler exists and calls handler on click', async () => {

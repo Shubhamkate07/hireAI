@@ -94,15 +94,15 @@ const sk = {
 
 // ─── Badge helpers ─────────────────────────────────────────────────────────────
 const JOB_TYPE_COLORS = {
-  remote:     { bg: '#eff6ff', text: '#1d4ed8', label: '🌐 Remote' },
-  onsite:     { bg: '#f0fdf4', text: '#15803d', label: '🏢 On-site' },
-  hybrid:     { bg: '#faf5ff', text: '#7e22ce', label: '🔀 Hybrid' },
-  contract:   { bg: '#fff7ed', text: '#c2410c', label: '📝 Contract' },
+  remote: { bg: '#eff6ff', text: '#1d4ed8', label: '🌐 Remote' },
+  onsite: { bg: '#f0fdf4', text: '#15803d', label: '🏢 On-site' },
+  hybrid: { bg: '#faf5ff', text: '#7e22ce', label: '🔀 Hybrid' },
+  contract: { bg: '#fff7ed', text: '#c2410c', label: '📝 Contract' },
   internship: { bg: '#fdf4ff', text: '#a21caf', label: '🎓 Internship' },
 }
 
 const STATUS_COLORS = {
-  open:   { bg: '#dcfce7', text: '#166534' },
+  open: { bg: '#dcfce7', text: '#166534' },
   closed: { bg: '#fee2e2', text: '#991b1b' },
   paused: { bg: '#fef9c3', text: '#854d0e' },
 }
@@ -392,7 +392,7 @@ const JobDetailPage = () => {
     error,
   } = useQuery({
     queryKey: ['job', jobId],
-    queryFn:  () => getJobById(jobId),
+    queryFn: () => getJobById(jobId),
     staleTime: 1000 * 60,   // 1 minute
     retry: 2,
   })
@@ -415,8 +415,8 @@ const JobDetailPage = () => {
   // enabled: !!jobId ensures the query only runs once jobId is available.
   const { data: jobAssessment } = useQuery({
     queryKey: ['job-assessment', jobId],
-    queryFn:  () => getAssessmentByJobId(jobId),
-    enabled:  !!jobId,
+    queryFn: () => getAssessmentByJobId(jobId),
+    enabled: !!jobId,
     staleTime: 5000,  // 5 seconds so status refreshes quickly upon returning
   })
 
@@ -442,8 +442,8 @@ const JobDetailPage = () => {
     mutate,
     isPending,
     isSuccess: hasApplied,
-    isError:   isApplyError,
-    error:     applyError,
+    isError: isApplyError,
+    error: applyError,
   } = useMutation({
     mutationFn: (resumeFile) => applyToJob(jobId, resumeFile),
 
@@ -473,8 +473,8 @@ const JobDetailPage = () => {
   const formatDate = (dateStr) =>
     dateStr
       ? new Date(dateStr).toLocaleDateString('en-US', {
-          month: 'long', day: 'numeric', year: 'numeric',
-        })
+        month: 'long', day: 'numeric', year: 'numeric',
+      })
       : null
 
   // ── Render ─────────────────────────────────────────────────────────────────
@@ -533,9 +533,9 @@ const JobDetailPage = () => {
       {/* ── Job detail ── */}
       {!isLoading && !isError && job && (() => {
         const jobType = JOB_TYPE_COLORS[job.job_type] ?? { bg: '#f1f5f9', text: '#475569', label: job.job_type }
-        const status  = STATUS_COLORS[job.status]     ?? { bg: '#f1f5f9', text: '#475569' }
-        const salary  = formatSalary(job.salary_min, job.salary_max)
-        const posted  = formatDate(job.created_at)
+        const status = STATUS_COLORS[job.status] ?? { bg: '#f1f5f9', text: '#475569' }
+        const salary = formatSalary(job.salary_min, job.salary_max)
+        const posted = formatDate(job.created_at)
 
         return (
           <div style={styles.card}>
@@ -653,7 +653,7 @@ const JobDetailPage = () => {
                   ) : (
                     /* ── Candidate View: Action Center ── */
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%' }}>
-                      
+
                       {/* Step 1: Application Box */}
                       <div style={{
                         display: 'flex',
@@ -728,20 +728,20 @@ const JobDetailPage = () => {
                                 background: jobAssessment.candidate_status === 'completed'
                                   ? 'rgba(52, 211, 153, 0.15)'
                                   : jobAssessment.candidate_status === 'in_progress'
-                                  ? 'rgba(251, 191, 36, 0.15)'
-                                  : 'rgba(99, 102, 241, 0.15)',
+                                    ? 'rgba(251, 191, 36, 0.15)'
+                                    : 'rgba(99, 102, 241, 0.15)',
                                 color: jobAssessment.candidate_status === 'completed'
                                   ? '#34d399'
                                   : jobAssessment.candidate_status === 'in_progress'
-                                  ? '#fbbf24'
-                                  : '#818cf8',
+                                    ? '#fbbf24'
+                                    : '#818cf8',
                                 border: '1px solid currentColor',
                               }}>
                                 {jobAssessment.candidate_status === 'completed'
                                   ? 'Completed'
                                   : jobAssessment.candidate_status === 'in_progress'
-                                  ? 'In Progress'
-                                  : `${jobAssessment.time_limit_minutes} Mins`}
+                                    ? 'In Progress'
+                                    : `${jobAssessment.time_limit_minutes} Mins`}
                               </span>
                             </div>
                             <p style={{ margin: '4px 0 0 24px', fontSize: '0.82rem', color: '#94a3b8' }}>
@@ -753,6 +753,24 @@ const JobDetailPage = () => {
                             {jobAssessment.candidate_status === 'completed' ? (
                               <div id="assessment-completed-badge" style={styles.completedBadge}>
                                 <span>🎯 Score: <strong>{jobAssessment.candidate_score ?? 0} pts</strong></span>
+                              </div>
+                            ) : jobAssessment.is_eligible === false ? (
+                              <div
+                                id="assessment-locked-badge"
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '8px',
+                                  padding: '10px 16px',
+                                  borderRadius: '10px',
+                                  background: 'rgba(148, 163, 184, 0.12)',
+                                  border: '1px solid rgba(148, 163, 184, 0.3)',
+                                  color: '#cbd5e1',
+                                  fontSize: '0.88rem',
+                                  fontWeight: 600,
+                                }}
+                              >
+                                🔒 Assessment unlocks after shortlisting
                               </div>
                             ) : jobAssessment.candidate_status === 'in_progress' ? (
                               <Link

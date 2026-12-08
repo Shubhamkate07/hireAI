@@ -21,7 +21,7 @@ import { logoutUser } from '../../store/slices/authSlice';
 import './AnalyticsDashboard.css';
 
 // SSE endpoint — same base URL the NotificationBell uses
-const SSE_URL = `${import.meta.env.VITE_API_URL.replace('/api', '')}/api/sse/connect`;
+const SSE_URL = `${(import.meta.env.VITE_API_URL || '/api').replace('/api', '')}/api/sse/connect`;
 
 /**
  * ============================================================

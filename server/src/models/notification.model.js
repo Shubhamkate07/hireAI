@@ -27,7 +27,8 @@
 const pool = require('../config/database');
 
 // ─── createNotification ───────────────────────────────────────────────────────
-// Inserts one notification row.
+// Inserts one notification row and returns the full created row so SSE
+// listeners receive title, message, is_read, and created_at immediately.
 // Called by notification.service.js (and in turn by recruiter.service.js).
 const createNotification = async (
     userId,
@@ -44,7 +45,12 @@ const createNotification = async (
         [userId, type, title, message, referenceId, referenceType]
     );
 
-    return result.insertId;
+    const [rows] = await pool.query(
+        `SELECT * FROM notifications WHERE id = ?`,
+        [result.insertId]
+    );
+
+    return rows[0];
 };
 
 // ─── findNotificationsByUser ──────────────────────────────────────────────────
